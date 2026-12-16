@@ -1,0 +1,13 @@
+{
+    "container_id": "telemetry",
+    "container_name": "telemetry",
+    "image": {
+        "name": "docker.io/team-member/velocitas-telemetry:v4"
+    },
+    "host_config": {
+        "network_mode": "host",
+        "restart_policy": {
+            "type": "unless-stopped"
+        }
+    }
+}

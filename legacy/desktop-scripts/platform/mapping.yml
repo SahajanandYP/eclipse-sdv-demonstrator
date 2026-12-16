@@ -1,0 +1,24 @@
+# Kuksa CAN Feeder (dbc2val) Mapping for APM DBW
+GeneralStatus:
+  Vehicle_Speed:
+    vss:
+      name: Vehicle.Speed
+      transform:
+        math: "x * 3.6"
+  Battery_Percentage:
+    vss:
+      name: Vehicle.Powertrain.TractionBattery.StateOfCharge.Current
+  Steering_Angle_Feedback:
+    vss:
+      name: Vehicle.Chassis.SteeringWheel.Angle
+  Drive_Mode:
+    vss:
+      name: Vehicle.Powertrain.Transmission.CurrentGear
+
+GeneralRequest:
+  Set_Vehicle_Speed:
+    vss:
+      name: Vehicle.Speed
+  Set_Drive_Mode:
+    vss:
+      name: Vehicle.Powertrain.Transmission.SelectedGear

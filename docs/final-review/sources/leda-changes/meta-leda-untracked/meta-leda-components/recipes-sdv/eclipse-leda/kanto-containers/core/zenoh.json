@@ -1,0 +1,24 @@
+{
+    "container_id": "zenoh",
+    "container_name": "zenoh",
+    "image": {
+        "name": "docker.io/eclipse/zenoh:latest"
+    },
+    "host_config": {
+        "network_mode": "host",
+        "restart_policy": {
+            "maximum_retry_count": 0,
+            "retry_timeout": 0,
+            "type": "always"
+        },
+        "log_config": {
+            "driver_config": {
+                "type": "json-file",
+                "config": {
+                    "max-size": "10m",
+                    "max_files": 2
+                }
+            }
+        }
+    }
+}

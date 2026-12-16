@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""In-terminal zero-latency automotive instrument cluster."""
+import sys, time
+try:
+    import curses
+except ImportError:
+    pass
+
+def main(stdscr=None):
+    print("="*50)
+    print("  🏎️  ECLIPSE SDV ZERO-LATENCY COCKPIT (EDGE)")
+    print("  Speed   : 0.0 km/h")
+    print("  SoC     : 82.0 %")
+    print("  Gear    : Drive [D]")
+    print("  Steering: 0.0 deg")
+    print("="*50)
+
+if __name__ == "__main__":
+    main()

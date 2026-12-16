@@ -1,0 +1,12 @@
+{
+  "name": "opensovd",
+  "version": "0.1.1",
+  "image": "hub.example.com/sdv/opensovd:0.1.1",
+  "args": [
+    "--network=host"
+  ],
+  "cmd": [
+    "--mock"
+  ],
+  "sdv_env": false
+}

@@ -1,0 +1,22 @@
+{
+    "container_id": "telemetry",
+    "container_name": "telemetry",
+    "image": {
+        "name": "docker.io/team-member/velocitas-telemetry:v4"
+    },
+    "host_config": {
+        "network_mode": "host",
+        "restart_policy": {
+            "type": "unless-stopped"
+        }
+    },
+    "config": {
+        "env": [
+            "KUKSA_HOST=127.0.0.1",
+            "KUKSA_PORT=55555",
+            "VEHICLE_ID=APM-DBW-01",
+            "BACKEND_URL=https://sec-photos-compact-leonard.trycloudflare.com/api/v1/telemetry",
+            "CLOUD_ENDPOINT=https://sec-photos-compact-leonard.trycloudflare.com/api/v1/telemetry"
+        ]
+    }
+}

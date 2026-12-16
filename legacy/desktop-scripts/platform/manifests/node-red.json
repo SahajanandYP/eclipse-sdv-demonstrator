@@ -1,0 +1,13 @@
+{
+    "container_id": "node-red",
+    "container_name": "node-red",
+    "image": {
+        "name": "docker.io/nodered/node-red:latest"
+    },
+    "host_config": {
+        "network_mode": "host",
+        "restart_policy": {
+            "type": "unless-stopped"
+        }
+    }
+}

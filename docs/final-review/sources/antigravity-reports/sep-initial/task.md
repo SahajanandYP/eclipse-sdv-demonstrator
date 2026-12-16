@@ -1,0 +1,15 @@
+- `[x]` Task 1: User Profile & Fleet Management App on Jetson (`central_server/admin_app.py`)
+- `[x]` Task 2: Generalized Open-Source CAN & VSS Mapping Catalog (`config/standard_vss_catalog.json`)
+- `[x]` Task 3: One-Line Online Installation Script (`deployment/scripts/install_vehicle_online.sh`)
+- `[x]` Task 4: First-Time VSS Onboarding Wizard (`tools/onboard_vehicle_vss.py`)
+- `[x]` Task 5: Visual Guide for Mobile Installation & Connection (`docs/mobile_install_and_connection_guide.md`)
+- `[x]` Task 6: OTA Notification & User-Controlled Update Workflow (`applications/ota_manager_app.py`)
+- `[x]` Task 7: Cross-platform mobile app (Flutter iOS & Android)
+- `[x]` Task 8: Remote Mobile Connection over Internet (via Jetson Central Cloud Hub)
+- `[x]` Task 9: App Store & Google Play Store Deployment Configurations (`docs/app_store_deployment.md`)
+- `[x]` Task 10: 100% Eclipse SDV Alignment (KUKSA, Velocitas, OpenSOVD, Zenoh, Ankaios, Kanto)
+- `[x]` Task 11: BLE Proximity Detection & Keyless Entry (`mobile_bridge/ble_proximity_handler.py`)
+- `[x]` Task 12: Startup Splash & Cluster Needle Sweep (Eclipse SDV, industry partner, KLE Tech branding)
+- `[x]` Task 13: Jetson Error Isolation & Fault Notification (`central_server/registry/fault_notifier.py`)
+- `[x]` Task 14: Keep everything on Git repo for project documentation
+- `[x]` Task 15: Give final summary once done

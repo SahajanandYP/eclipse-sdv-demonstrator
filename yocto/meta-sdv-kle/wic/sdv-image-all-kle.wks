@@ -1,0 +1,11 @@
+# Both OS slots are 1.5 GiB so that any update bundle (full or minimal) fits either slot.
+# KLE SDV v3 disk layout (same partitions as Leda's sdv-image-all-systemd-boot.wks).
+# The EFI partition gets proper boot entries: boot.conf (slot A) from --configfile, boot-b.conf (slot B)
+# from IMAGE_EFI_BOOT_FILES. Without these, wic writes "root=None" and the kernel cannot find its root.
+bootloader --ptable gpt --timeout=1 --configfile="sdv-boot-a.conf"
+part /boot --source bootimg-efi --sourceparams="loader=systemd-boot" --ondisk sda --label BOOT --active --align 1024
+part --fixed-size 10M --ondisk sda --align 1024
+part --source rootfs --rootfs-dir=sdv-image-rescue --ondisk sda --fstype=ext4 --label rescue --align 1024
+part --fixed-size 1536M --source rootfs --rootfs-dir=sdv-image-full --ondisk sda --fstype=ext4 --label root_a --align 1024
+part --fixed-size 1536M --source rootfs --rootfs-dir=sdv-image-minimal --ondisk sda --fstype=ext4 --label root_b --align 1024
+part --fixed-size 6144M --source rootfs --rootfs-dir=sdv-image-data --ondisk sda --fstype=ext4 --label data --align 1024

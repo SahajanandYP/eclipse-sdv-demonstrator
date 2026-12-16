@@ -1,0 +1,15 @@
+[Unit]
+RequiresMountsFor=/data
+Description=SDV uplink: one persistent MQTT session to the fleet hub
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/lib/sdv/sdv_uplink.py
+WorkingDirectory=/usr/lib/sdv
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,50 @@
+{
+  "name": "APM DBW skateboard (verified on the vehicle, profile 2)",
+  "bus": {"bitrate": 500000},
+  "defaults": {
+    "pcan": {"Vehicle.OBD.ThrottlePosition": 0, "Vehicle.Chassis.Brake.PedalPosition": 0}
+  },
+  "frames": [
+    {
+      "id": "0x12910109", "extended": true, "min_length": 8,
+      "comment": "DBW general status",
+      "signals": [
+        {"vss": "Vehicle.Powertrain.Transmission.CurrentGear", "start_bit": 0, "length": 8,
+         "map": {"0": 0, "1": 1, "3": -1}, "map_default": 0, "datatype": "int",
+         "comment": "byte 0: 0 Neutral, 1 Forward, 3 Reverse"},
+        {"vss": "Vehicle.Powertrain.TractionBattery.StateOfCharge.Current", "start_bit": 40, "length": 8,
+         "scale": 1.0, "scale_env": "BATTERY_SCALE", "max": 100, "datatype": "float",
+         "comment": "byte 5, percent; set BATTERY_SCALE=0.5 if the vehicle reports half-percent"},
+        {"vss": "Vehicle.Speed", "start_bit": 48, "length": 16, "scale": 0.036, "round": 2, "datatype": "float",
+         "comment": "bytes 6-7, 0.01 m/s converted to km/h"},
+        {"vss": "Vehicle.Chassis.ParkingBrake.IsEngaged", "start_bit": 34, "length": 1, "datatype": "bool",
+         "source": "pcan", "optional": true,
+         "comment": "byte 4 bit 2 (park_brake). Reported by the vehicle side, NOT yet checked against the real brake"},
+        {"vss": "Vehicle.Chassis.SteeringWheel.Angle", "start_bit": 16, "length": 16, "signed": true,
+         "divisor": 10, "round": 0, "datatype": "int", "source": "sim",
+         "comment": "simulator only. On the real vehicle bytes 2-3 do not change: steering comes from Modbus below"},
+        {"vss": "Vehicle.OBD.ThrottlePosition", "start_bit": 8, "length": 8, "max": 100, "datatype": "int",
+         "source": "sim", "comment": "simulator only: its own throttle byte"},
+        {"vss": "Vehicle.Chassis.Brake.PedalPosition", "start_bit": 32, "length": 8, "max": 100, "datatype": "int",
+         "source": "sim", "comment": "simulator only: its own brake byte"}
+      ]
+    },
+    {
+      "id": "0x1826FF81", "extended": true, "min_length": 6,
+      "comment": "brake state: released = byte4 01, byte5 00; applied = byte4 00, byte5 FF (checked on the vehicle)",
+      "signals": [
+        {"vss": "Vehicle.Chassis.Brake.PedalPosition", "start_bit": 40, "length": 8, "scale": 0.392156863,
+         "round": 0, "max": 100, "datatype": "int", "source": "pcan",
+         "comment": "byte 5: 0x00 -> 0 %, 0xFF -> 100 %. The vehicle reports applied or released, not a pedal position"}
+      ]
+    }
+  ],
+  "modbus": {
+    "host": "192.0.2.5", "port": 502, "unit": 1, "poll_hz": 10, "timeout_s": 1.0,
+    "registers": [
+      {"address": 0, "count": 1, "signed": true, "divisor": 10, "round": 0, "datatype": "int",
+       "vss": "Vehicle.Chassis.SteeringWheel.Angle",
+       "comment": "MODBUS_REG_ACTUAL_STEER: int16 big endian / 10 = degrees (about +-30)"}
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+# /********************************************************************************
+# * Copyright (c) 2022 Contributors to the Eclipse Foundation
+# *
+# * SPDX-License-Identifier: Apache-2.0
+# ********************************************************************************/
+#
+# Standard PC UEFI GRUB-EFI partitioned disk image for genericx86-64 / VMware / QEMU
+# Provides:
+# * EFI system partition with grub-efi (bootx64.efi)
+# * A rescue partition
+# * Dual Root A / Root B partitions for RAUC A/B updates
+# * 6GB Data partition for Kanto container engine and manifests
+
+bootloader --ptable gpt --timeout=3
+
+part /boot --source bootimg-efi --sourceparams="loader=grub-efi" --ondisk sda --label BOOT --active --align 1024
+
+part --fixed-size 10M --ondisk sda --align 1024
+
+part --source rootfs --rootfs-dir=sdv-image-rescue --ondisk sda --fstype=ext4 --label rescue --align 1024
+part --extra-space 50M --source rootfs --rootfs-dir=sdv-image-full --ondisk sda --fstype=ext4 --label root_a --align 1024
+part --extra-space 50M --source rootfs --rootfs-dir=sdv-image-minimal --ondisk sda --fstype=ext4 --label root_b --align 1024
+part --fixed-size 6144M --source rootfs --rootfs-dir=sdv-image-data --ondisk sda --fstype=ext4 --label data --align 1024

@@ -1,0 +1,49 @@
+VERSION ""
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: APM_DBW APM_VCU
+
+BO_ 2458992905 GeneralStatus: 8 APM_DBW
+ SG_ Drive_Mode : 0|8@1+ (1,0) [0|4] "" Vector__XXX
+ SG_ Steering_Angle_Feedback : 16|16@1- (0.1,0) [-500|500] "deg" Vector__XXX
+ SG_ Battery_Percentage : 40|8@1+ (0.5,0) [0|100] "%" Vector__XXX
+ SG_ Vehicle_Speed : 48|16@1+ (0.01,0) [0|300] "m/s" Vector__XXX
+
+BO_ 2452113303 GeneralRequest: 8 APM_VCU
+ SG_ Set_Drive_Mode : 0|8@1+ (1,0) [0|4] "" Vector__XXX
+ SG_ Set_Vehicle_Brake : 32|16@1+ (0.1,0) [0|100] "%" Vector__XXX
+ SG_ Set_Vehicle_Speed : 48|16@1+ (0.01,0) [0|300] "m/s" Vector__XXX
+
+VAL_ 2458992905 Drive_Mode 0 "Park" 1 "Reverse" 2 "Neutral" 3 "Drive" ;
+VAL_ 2452113303 Set_Drive_Mode 0 "Park" 1 "Reverse" 2 "Neutral" 3 "Drive" ;

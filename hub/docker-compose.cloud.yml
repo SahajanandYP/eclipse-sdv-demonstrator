@@ -1,0 +1,18 @@
+# Extra settings for running the hub on a cloud server (public IP + domain, no Tailscale Funnel).
+# Use together with the normal file:   docker compose -f docker-compose.yml -f docker-compose.cloud.yml up -d --build
+# Caddy then answers on ports 80/443 and gets its HTTPS certificate for HUB_HOST automatically.
+services:
+  caddy:
+    environment:
+      HUB_HOST: ${HUB_HOST}
+    volumes:
+      - ./caddy/Caddyfile.cloud:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+
+volumes:
+  caddy-data:
+  caddy-config:

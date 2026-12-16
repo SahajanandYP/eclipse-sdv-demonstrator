@@ -1,0 +1,12 @@
+[Unit]
+RequiresMountsFor=/data
+Description=SDV post-boot health check (confirms or rolls back OS updates)
+After=sdv-apps.service sdv-uplink.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/lib/sdv/sdv_health_check.py
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

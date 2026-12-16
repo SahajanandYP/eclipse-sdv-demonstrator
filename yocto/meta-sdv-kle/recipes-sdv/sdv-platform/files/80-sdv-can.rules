@@ -1,0 +1,2 @@
+# Configure any real CAN interface (e.g. PEAK PCAN-USB -> can0/can1) as soon as it appears.
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="can[0-9]*", RUN+="/usr/bin/sdv-can-setup.sh %k"

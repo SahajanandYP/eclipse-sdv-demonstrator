@@ -1,0 +1,30 @@
+diff --git a/kas/common-kirkstone.yaml b/kas/common-kirkstone.yaml
+index 1f0d367..1881e4e 100644
+--- a/kas/common-kirkstone.yaml
++++ b/kas/common-kirkstone.yaml
+@@ -22,6 +22,7 @@ local_conf_header:
+     INHERIT:remove = " cve-check"
+     INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+     KANTO_MANIFESTS_DIR = "/data/var/containers/manifests"
++    IMAGE_INSTALL:append = " telemetry-manifest"
+     KAD_LOCK_PATH="/data/var/lib/kanto-auto-deployer/KAD.enabled"
+     BLUEPRINTS_DIR = "/data/var/containers/blueprints"
+   rauc-sign-conf: |
+@@ -42,12 +43,16 @@ repos:
+   meta-lts-mixins:
+     url: "https://git.yoctoproject.org/git/meta-lts-mixins"
+     refspec: kirkstone/rust-1.68
++  meta-lts-mixins-go:
++    url: "https://git.yoctoproject.org/git/meta-lts-mixins"
++    refspec: kirkstone/go
++    path: meta-lts-mixins-go
+   meta-rauc:
+     url: "https://github.com/rauc/meta-rauc.git"
+     refspec: kirkstone
+   meta-kanto:
+     url: "https://github.com/eclipse-kanto/meta-kanto.git"
+-    refspec: kirkstone
++    refspec: v1.0.0-kirkstone
+   meta-virtualization:
+     url: "https://git.yoctoproject.org/meta-virtualization"
+     refspec: kirkstone

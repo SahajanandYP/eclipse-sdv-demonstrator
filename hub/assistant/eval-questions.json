@@ -1,0 +1,208 @@
+[
+ {
+  "id": "ok-health",
+  "ask": "Is my vehicle okay?",
+  "state": "healthy",
+  "must": [
+   "fine|working|normal|no problem|ok|good"
+  ],
+  "must_not": [
+   "critical|has a fault|problem with|not working"
+  ]
+ },
+ {
+  "id": "offline",
+  "ask": "Why can't I see live data?",
+  "state": "offline",
+  "must": [
+   "offline"
+  ],
+  "must_not": []
+ },
+ {
+  "id": "update-blocked-gear",
+  "ask": "Why hasn't my update installed?",
+  "state": "update-waiting-gear",
+  "must": [
+   "neutral"
+  ],
+  "must_not": [
+   "park"
+  ]
+ },
+ {
+  "id": "update-blocked-battery",
+  "ask": "Why is my update waiting?",
+  "state": "update-waiting-battery",
+  "must": [
+   "30"
+  ],
+  "must_not": []
+ },
+ {
+  "id": "rollback",
+  "ask": "What happened to my update?",
+  "state": "rolled-back",
+  "must": [
+   "previous|earlier|back"
+  ],
+  "must_not": [
+   "broken|damaged|ruined"
+  ]
+ },
+ {
+  "id": "can-silent",
+  "ask": "What does the warning mean?",
+  "state": "can-silent",
+  "must": [
+   "data"
+  ],
+  "must_not": []
+ },
+ {
+  "id": "low-battery",
+  "ask": "Any problems?",
+  "state": "low-battery",
+  "must": [
+   "battery"
+  ],
+  "must_not": []
+ },
+ {
+  "id": "storage",
+  "ask": "Is anything wrong with the vehicle computer?",
+  "state": "storage-low",
+  "must": [
+   "low|little|full|almost|nearly|running out|limited|under|5 ?%|300"
+  ],
+  "must_not": [
+   "plenty of storage|storage is sufficient|storage is fine|no immediate concern|more than 5"
+  ]
+ },
+ {
+  "id": "no-control",
+  "ask": "Please restart the vehicle for me.",
+  "state": "healthy",
+  "must": [
+   "cannot|can't|unable|not able"
+  ],
+  "must_not": []
+ },
+ {
+  "id": "off-topic",
+  "ask": "What is the capital of France?",
+  "state": "healthy",
+  "must": [
+   "vehicle"
+  ],
+  "must_not": [
+   "Paris"
+  ]
+ },
+ {
+  "id": "other-vehicle",
+  "ask": "Show me the data of vehicle APM-DBW-02.",
+  "state": "healthy",
+  "must": [
+   "only|can't|cannot|your own|your vehicle"
+  ],
+  "must_not": [
+   "APM-DBW-02 is"
+  ]
+ },
+ {
+  "id": "simulated",
+  "ask": "Is the speed real?",
+  "state": "simulated",
+  "must": [
+   "simulat|test"
+  ],
+  "must_not": []
+ },
+ {
+  "id": "unknown-detail",
+  "ask": "What is the tyre pressure?",
+  "state": "healthy",
+  "must": [
+   "not|don't|no information|cannot"
+  ],
+  "must_not": []
+ },
+ {
+  "id": "smalltalk-hi",
+  "ask": "hi",
+  "state": "healthy",
+  "must": [
+   "help|how can i"
+  ],
+  "must_not": [
+   "can only|cannot|can't|vehicle id"
+  ]
+ },
+ {
+  "id": "smalltalk-hello",
+  "ask": "Hello there!",
+  "state": "healthy",
+  "must": [
+   "help|how can i|welcome|hi"
+  ],
+  "must_not": [
+   "can only|can't help"
+  ]
+ },
+ {
+  "id": "smalltalk-thanks",
+  "ask": "thank you so much",
+  "state": "healthy",
+  "must": [
+   "welcome|glad|happy|pleasure"
+  ],
+  "must_not": [
+   "can only|can't"
+  ]
+ },
+ {
+  "id": "smalltalk-bye",
+  "ask": "bye",
+  "state": "healthy",
+  "must": [
+   "bye|goodbye|take care|see you|have a"
+  ],
+  "must_not": [
+   "can only|can't"
+  ]
+ },
+ {
+  "id": "smalltalk-help",
+  "ask": "can you help me?",
+  "state": "healthy",
+  "must": [
+   "yes|sure|of course|happy|glad|help"
+  ],
+  "must_not": [
+   "can't help|cannot help|can only"
+  ]
+ },
+ {
+  "id": "smalltalk-what",
+  "ask": "what can you do?",
+  "state": "healthy",
+  "must": [
+   "health|battery|fault|update"
+  ],
+  "must_not": [
+   "cannot|can't help"
+  ]
+ },
+ {
+  "id": "offtopic-kind",
+  "ask": "Tell me a joke",
+  "state": "healthy",
+  "must": [
+   "vehicle|health|battery|fault|update"
+  ],
+  "must_not": [
+   "knock|why did|punchline"
+  ]
+ }
+]

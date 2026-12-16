@@ -1,0 +1,39 @@
+# SDV vehicle SOVD server: the OpenSOVD gateway with the vehicle's REAL data instead of the mock topology.
+# Built inside the OpenSOVD workspace by ../build.sh (workspace = true entries refer to opensovd-core's Cargo.toml).
+[package]
+name = "sdv-sovd"
+version.workspace = true
+description = "OpenSOVD server with real APM vehicle data"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "sdv-sovd"
+path = "src/main.rs"
+
+[features]
+default = ["jsonschema", "json-preserve-order"]
+jsonschema = ["opensovd-server/jsonschema"]
+json-preserve-order = ["opensovd-server/json-preserve-order"]
+
+[dependencies]
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+clap = { workspace = true, features = ["cargo", "derive", "env", "error-context", "help", "std", "usage"] }
+libcli = { workspace = true, features = ["server"] }
+opensovd-core = { workspace = true }
+opensovd-extra = { workspace = true, features = ["trace"] }
+opensovd-models = { workspace = true }
+opensovd-providers = { workspace = true }
+opensovd-server = { workspace = true }
+rumqttc = { version = "0.25", default-features = false }
+schemars = { workspace = true, features = ["derive", "std"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true, features = ["std"] }
+tokio = { workspace = true, features = ["rt", "signal", "time", "sync", "macros", "net"] }
+tower = { workspace = true, features = ["util"] }
+tracing = { workspace = true }
+
+[build-dependencies]
+libcli-build = { workspace = true }

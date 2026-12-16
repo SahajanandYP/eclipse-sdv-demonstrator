@@ -1,0 +1,16 @@
+[Unit]
+RequiresMountsFor=/data
+Description=SDV apps: create missing vehicle app containers in Kanto
+After=container-management.service sdv-can-setup.service
+Wants=container-management.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /usr/lib/sdv/sdv_apps.py ensure
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

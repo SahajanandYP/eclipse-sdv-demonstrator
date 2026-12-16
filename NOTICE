@@ -1,0 +1,11 @@
+Eclipse Software-Defined Vehicle demonstrator
+Contributed to by the KLE Technological University student team, 2026.
+This is a record of our contribution; it does not claim ownership of the open-source projects used.
+
+The code written during this project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party software keeps its own licence, including:
+  Eclipse Leda, Kanto, KUKSA, Velocitas, Symphony, LMOS, OpenSOVD, Mosquitto, hawkBit
+  COVESA Vehicle Signal Specification, RAUC, the Yocto Project and the Linux kernel
+Built images and container images contain software under other licences, some of them GPL-3.0
+(see docs/ai-agents/OPEN-SOURCE-CHANGES.md, change 5). Check them before redistributing.

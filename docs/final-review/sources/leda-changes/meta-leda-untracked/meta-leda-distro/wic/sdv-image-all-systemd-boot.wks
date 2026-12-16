@@ -1,0 +1,20 @@
+# /********************************************************************************
+# * Copyright (c) 2022 Contributors to the Eclipse Foundation
+# *
+# * SPDX-License-Identifier: Apache-2.0
+# ********************************************************************************/
+#
+# Standard PC UEFI systemd-boot partitioned disk image for genericx86-64 / VMware / QEMU
+# Completely removes U-Boot to eliminate CPU triple faults.
+# Uses systemd-boot (LGPL-2.1, zero GPL-3 conflicts).
+
+bootloader --ptable gpt --timeout=3
+
+part /boot --source bootimg-efi --sourceparams="loader=systemd-boot" --ondisk sda --label BOOT --active --align 1024
+
+part --fixed-size 10M --ondisk sda --align 1024
+
+part --source rootfs --rootfs-dir=sdv-image-rescue --ondisk sda --fstype=ext4 --label rescue --align 1024
+part --extra-space 50M --source rootfs --rootfs-dir=sdv-image-full --ondisk sda --fstype=ext4 --label root_a --align 1024
+part --extra-space 50M --source rootfs --rootfs-dir=sdv-image-minimal --ondisk sda --fstype=ext4 --label root_b --align 1024
+part --fixed-size 6144M --source rootfs --rootfs-dir=sdv-image-data --ondisk sda --fstype=ext4 --label data --align 1024

@@ -1,0 +1,44 @@
+{
+    "container_id": "feedercan",
+    "container_name": "feedercan",
+    "image": {
+        "name": "ghcr.io/eclipse/kuksa.val.feeders/dbc2val:v0.1.1"
+    },
+    "mount_points": [
+        {
+            "source": "/var/containers/manifests/Model3CAN.dbc",
+            "destination": "/opt/feedercan/Model3CAN.dbc",
+            "propagation_mode": "rprivate",
+            "type": "bind"
+        },
+        {
+            "source": "/var/containers/manifests/mapping.yml",
+            "destination": "/opt/feedercan/mapping.yml",
+            "propagation_mode": "rprivate",
+            "type": "bind"
+        }
+    ],
+    "host_config": {
+        "devices": [],
+        "network_mode": "host",
+        "privileged": true,
+        "restart_policy": {
+            "type": "unless-stopped"
+        },
+        "runtime": "io.containerd.runc.v2"
+    },
+    "config": {
+        "env": [
+            "VEHICLEDATABROKER_DAPR_APP_ID=databroker",
+            "VDB_ADDRESS=127.0.0.1:55555",
+            "USECASE=databroker",
+            "LOG_LEVEL=info",
+            "CAN_PORT=can0",
+            "CAN=can0",
+            "CAN_IF=can0",
+            "DBC_FILE=/opt/feedercan/Model3CAN.dbc",
+            "MAPPING_FILE=/opt/feedercan/mapping.yml"
+        ],
+        "cmd": []
+    }
+}

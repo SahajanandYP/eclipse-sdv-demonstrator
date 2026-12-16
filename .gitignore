@@ -1,0 +1,28 @@
+.env
+hub/.env
+hub/mosquitto/passwd
+hub/vehicles/
+__pycache__/
+*.pyc
+*.raucb
+
+# secrets, keys, runtime state
+*.pem
+*.key
+*.sdv.conf
+hub/demo-logs/
+hub/vehicles/*
+!hub/vehicles/.gitkeep
+
+# large generated or binary files
+docs/ppt/old_deck.pptx
+vehicle/sovd/dist/
+*.pptx
+*.bundle
+*.wic*
+*.img
+
+# editor / python
+.venv/
+*.swp
+.DS_Store

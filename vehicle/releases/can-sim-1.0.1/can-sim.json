@@ -1,0 +1,8 @@
+{
+  "name": "can-sim",
+  "version": "1.0.1",
+  "image": "hub.example.com/sdv/sdv-can-sim:1.0.1",
+  "args": [
+    "--network=host"
+  ]
+}

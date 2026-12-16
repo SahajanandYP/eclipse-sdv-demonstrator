@@ -1,0 +1,13 @@
+[Unit]
+RequiresMountsFor=/data
+Description=SDV CAN interfaces (vcan0 simulator + real CAN listen-only)
+Before=container-management.service
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/sdv-can-setup.sh
+
+[Install]
+WantedBy=multi-user.target

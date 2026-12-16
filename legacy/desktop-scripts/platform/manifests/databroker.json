@@ -1,0 +1,13 @@
+{
+    "container_id": "databroker",
+    "container_name": "databroker",
+    "image": {
+        "name": "ghcr.io/eclipse/kuksa.val/databroker:0.4.1"
+    },
+    "host_config": {
+        "network_mode": "host",
+        "restart_policy": {
+            "type": "unless-stopped"
+        }
+    }
+}

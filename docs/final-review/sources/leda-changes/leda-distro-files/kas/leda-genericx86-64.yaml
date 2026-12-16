@@ -1,0 +1,21 @@
+# /********************************************************************************
+# * Copyright (c) 2022 Contributors to the Eclipse Foundation
+# *
+# * SPDX-License-Identifier: Apache-2.0
+# ********************************************************************************/
+# Generic x86_64 build with standard PC UEFI (systemd-boot)
+# Completely removes U-Boot to eliminate CPU triple faults under VMware and QEMU.
+
+header:
+  version: 12
+  includes:
+  - kas/common-kirkstone.yaml
+machine: genericx86-64
+
+local_conf_header:
+  uefi_bootloader: |
+    EFI_PROVIDER = "systemd-boot"
+    WKS_FILE = "sdv-image-all-systemd-boot.wks"
+    EXTRA_IMAGEDEPENDS:remove = "u-boot"
+    IMAGE_FSTYPES:append = " ext4"
+    IMAGE_FSTYPES:append:pn-sdv-image-all = " wic.vmdk wic.qcow2"

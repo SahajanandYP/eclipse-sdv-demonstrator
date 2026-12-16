@@ -1,0 +1,8 @@
+{
+  "name": "can-feeder",
+  "version": "1.0.1",
+  "image": "hub.example.com/sdv/sdv-can-feeder:1.0.1",
+  "args": [
+    "--network=host"
+  ]
+}

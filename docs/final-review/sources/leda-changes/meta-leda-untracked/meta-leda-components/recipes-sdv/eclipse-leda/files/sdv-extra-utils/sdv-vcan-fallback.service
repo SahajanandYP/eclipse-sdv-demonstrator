@@ -1,0 +1,13 @@
+[Unit]
+Description=SDV CAN Interface & Virtual CAN Fallback Initializer
+DefaultDependencies=no
+After=systemd-modules-load.service
+Before=container-management.service kanto-auto-deployer.service network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/sdv-vcan-fallback
+
+[Install]
+WantedBy=multi-user.target

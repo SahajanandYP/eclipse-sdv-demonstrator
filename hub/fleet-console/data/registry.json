@@ -1,0 +1,254 @@
+{
+  "vehicles": {
+    "APM-DBW-01": {
+      "name": "APM drive-by-wire skateboard",
+      "fleet": "KLE SDV demonstrator",
+      "model": "APM DBW skateboard",
+      "serial": "",
+      "owner": "KLE Technological University",
+      "location": "",
+      "compute": "x86-64 vehicle computer, Eclipse Leda in VMware",
+      "can": "PEAK PCAN-USB, 500 kbit/s, listen-only",
+      "interface": "APM DBW Interface Definitions v1.0",
+      "commissioned": "",
+      "lifecycle": "active",
+      "notes": ""
+    }
+  },
+  "apps": {
+    "can-feeder": {
+      "title": "CAN feeder",
+      "group": "KLE app",
+      "eclipse": "KUKSA",
+      "image": "sdv/sdv-can-feeder",
+      "description": "Reads the drive-by-wire status frame from CAN and writes COVESA VSS signals into the KUKSA Databroker.",
+      "versions": {
+        "1.0.1": {
+          "status": "recommended",
+          "notes": "Decoding follows the APM interface definitions; battery scale setting; writes changed signals only."
+        },
+        "1.0.0": {
+          "status": "superseded",
+          "notes": "First release."
+        },
+        "1.0.2": {
+          "status": "test",
+          "notes": "Reads CAN frames from a profile file. Adds brake pedal (second frame) and park brake. Check both against the vehicle before marking recommended."
+        },
+        "1.0.3": {
+          "status": "test",
+          "notes": "Steering from Modbus, brake from its own frame, park brake status. Check each against the vehicle."
+        }
+      }
+    },
+    "vehicle-gateway": {
+      "title": "Vehicle gateway",
+      "group": "KLE app",
+      "eclipse": "Velocitas",
+      "image": "sdv/sdv-vehicle-gateway",
+      "description": "Vehicle app that turns KUKSA Databroker state into fleet messages for the hub.",
+      "versions": {
+        "1.1.0": {
+          "status": "recommended",
+          "notes": "Built with the Eclipse Velocitas SDK."
+        },
+        "1.0.0": {
+          "status": "superseded",
+          "notes": "First release."
+        },
+        "1.1.1": {
+          "status": "test",
+          "notes": "Also forwards the park brake status. Needs can-feeder 1.0.2."
+        }
+      }
+    },
+    "cockpit": {
+      "title": "Cockpit",
+      "group": "KLE app",
+      "eclipse": "Mosquitto",
+      "image": "sdv/sdv-cockpit",
+      "description": "In-vehicle instrument cluster on the vehicle display, fed by the local MQTT broker.",
+      "versions": {
+        "1.0.4": {
+          "status": "recommended",
+          "notes": "Redraws only what changed, for lower display delay."
+        },
+        "1.0.3": {
+          "status": "superseded",
+          "notes": "Console switching fix."
+        },
+        "1.0.2": {
+          "status": "superseded",
+          "notes": "Earlier release."
+        },
+        "1.0.1": {
+          "status": "superseded",
+          "notes": "Earlier release."
+        },
+        "1.0.0": {
+          "status": "superseded",
+          "notes": "First release."
+        }
+      }
+    },
+    "opensovd": {
+      "title": "OpenSOVD gateway",
+      "group": "Eclipse app",
+      "eclipse": "OpenSOVD",
+      "image": "sdv/opensovd",
+      "description": "Standard (ISO 17978 SOVD) diagnostics server on the vehicle. Currently serves mock data.",
+      "versions": {
+        "0.1.1": {
+          "status": "recommended",
+          "notes": "Upstream gateway, mock mode."
+        },
+        "0.2.0": {
+          "status": "test",
+          "notes": "OpenSOVD server with real vehicle data (speed, battery, gear, steering, brake, faults, versions, update state) instead of the mock. Read only."
+        }
+      }
+    },
+    "can-sim": {
+      "title": "CAN simulator",
+      "group": "Bench tool",
+      "eclipse": "",
+      "image": "sdv/sdv-can-sim",
+      "description": "Simulated drive-by-wire vehicle on virtual CAN. For bench demonstrations only, not the real vehicle.",
+      "caution": "This installs a simulator. Do not put it on a real vehicle unless you intend to show simulated data.",
+      "versions": {
+        "1.0.1": {
+          "status": "test",
+          "notes": "Matches the can-feeder 1.0.1 speed scaling."
+        },
+        "1.0.0": {
+          "status": "superseded",
+          "notes": "First release."
+        }
+      }
+    }
+  },
+  "containers": {
+    "databroker": {
+      "title": "KUKSA Databroker",
+      "eclipse": "KUKSA",
+      "version": "0.4.1",
+      "image": "ghcr.io/eclipse/kuksa.val/databroker",
+      "description": "Vehicle signal broker using the COVESA VSS model."
+    },
+    "zenoh": {
+      "title": "Zenoh router",
+      "eclipse": "Zenoh",
+      "version": "latest",
+      "image": "docker.io/eclipse/zenoh",
+      "description": "Publish/subscribe router shipped with Eclipse Leda."
+    },
+    "sua": {
+      "title": "Self update agent",
+      "eclipse": "Leda",
+      "version": "build-177",
+      "image": "ghcr.io/eclipse-leda/leda-contrib-self-update-agent/self-update-agent",
+      "description": "Leda's stock update agent."
+    },
+    "hvacservice-example": {
+      "title": "HVAC service (example)",
+      "eclipse": "KUKSA",
+      "version": "v0.1.0",
+      "image": "ghcr.io/eclipse/kuksa.val.services/hvac_service",
+      "description": "Leda example vehicle service."
+    },
+    "seatservice-example": {
+      "title": "Seat service (example)",
+      "eclipse": "KUKSA",
+      "version": "v0.3.0",
+      "image": "ghcr.io/boschglobal/kuksa.val.services/seat_service",
+      "description": "Leda example vehicle service."
+    },
+    "feedergps": {
+      "title": "GPS feeder (example)",
+      "eclipse": "KUKSA",
+      "version": "main",
+      "image": "ghcr.io/eclipse/kuksa.val.feeders/gps",
+      "description": "Leda example GPS signal feeder."
+    },
+    "node-red-example": {
+      "title": "Node-RED (example)",
+      "eclipse": "Leda",
+      "version": "main",
+      "image": "ghcr.io/eclipse-leda/leda-example-applications/leda-example-node-red",
+      "description": "Leda example flow editor."
+    }
+  },
+  "os": {
+    "3.2.0": {
+      "status": "recommended",
+      "notes": "Slot switching, resumable downloads, safe container cleanup, 1.5 GiB A/B slots, current apps."
+    },
+    "3.1.4": {
+      "status": "superseded",
+      "notes": "Known fault: rolled back because the data broker did not start."
+    },
+    "3.1.2": {
+      "status": "superseded",
+      "notes": "Known fault: could not mark the new slot bootable."
+    },
+    "3.1.1-broken": {
+      "status": "test",
+      "notes": "Fails its health check on purpose. Built before 3.2.0; rebuild it before a rollback demonstration."
+    },
+    "3.1.0": {
+      "status": "superseded",
+      "notes": "Too large for the old second slot."
+    },
+    "3.0.0": {
+      "status": "superseded",
+      "notes": "First v3 platform release."
+    }
+  },
+  "inventory": {
+    "APM-DBW-01": {
+      "t": 1797402248910,
+      "os": "3.2.0",
+      "apps": {
+        "can-feeder": "1.0.3",
+        "cockpit": "1.0.5",
+        "opensovd": "0.2.0",
+        "vehicle-gateway": "1.1.1"
+      },
+      "containers": {
+        "hvacservice-example": "Running",
+        "node-red-example": "Running",
+        "seatservice-example": "Running",
+        "vehicle-gateway": "Running",
+        "sua": "Running",
+        "zenoh": "Running",
+        "cockpit": "Running",
+        "can-feeder": "Running",
+        "databroker": "Running",
+        "opensovd": "Running",
+        "feedergps": "Running"
+      },
+      "services": {
+        "sdv-uplink": "active",
+        "sdv-ota-agent": "active",
+        "sdv-diag-agent": "active",
+        "sdv-can-setup": "active",
+        "container-management": "active",
+        "mosquitto": "active"
+      },
+      "booted": "A",
+      "slots": [
+        {
+          "bootname": "A",
+          "state": "booted",
+          "boot_status": "good"
+        },
+        {
+          "bootname": "B",
+          "state": "inactive",
+          "boot_status": "good"
+        }
+      ]
+    }
+  },
+  "desired": {}
+}

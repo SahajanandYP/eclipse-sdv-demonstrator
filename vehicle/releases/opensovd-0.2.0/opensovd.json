@@ -1,0 +1,12 @@
+{
+  "name": "opensovd",
+  "version": "0.2.0",
+  "image": "hub.example.com/sdv/opensovd:0.2.0",
+  "args": [
+    "--network=host"
+  ],
+  "cmd": [
+    "--url",
+    "http://127.0.0.1:7690/sovd"
+  ]
+}

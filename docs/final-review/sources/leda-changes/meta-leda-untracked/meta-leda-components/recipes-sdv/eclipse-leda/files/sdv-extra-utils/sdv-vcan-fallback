@@ -1,0 +1,13 @@
+#!/bin/sh
+# /usr/bin/sdv-vcan-fallback
+# If physical CAN interface can0 does not exist, initialize a virtual CAN interface can0
+if ip link show can0 >/dev/null 2>&1; then
+    echo "Physical or existing CAN interface 'can0' detected."
+    ip link set can0 up type can bitrate 500000 2>/dev/null || ip link set can0 up 2>/dev/null || true
+else
+    echo "No physical 'can0' interface found. Initializing virtual CAN (vcan) fallback..."
+    modprobe vcan 2>/dev/null || true
+    ip link add dev can0 type vcan 2>/dev/null || true
+    ip link set up can0 2>/dev/null || true
+    echo "Virtual CAN interface 'can0' is UP."
+fi

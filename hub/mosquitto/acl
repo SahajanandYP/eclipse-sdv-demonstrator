@@ -1,0 +1,8 @@
+# Hub service account: full access to the fleet tree.
+user hub
+topic readwrite sdv/#
+topic read $SYS/#
+
+# Every other user is a vehicle whose username is its vehicle id (%u).
+# It may only publish and subscribe inside its own subtree.
+pattern readwrite sdv/fleet/%u/#

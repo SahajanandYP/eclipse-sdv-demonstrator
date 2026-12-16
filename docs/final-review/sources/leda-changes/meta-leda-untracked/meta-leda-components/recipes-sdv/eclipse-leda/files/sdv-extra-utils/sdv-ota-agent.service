@@ -1,0 +1,15 @@
+[Unit]
+Description=SDV Automated Over-The-Air Background Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment="OTA_CLOUD_URL=https://sec-photos-compact-leonard.trycloudflare.com"
+Environment="VEHICLE_ID=APM-DBW-01"
+ExecStart=/usr/bin/python3 /data/var/app/auto_ota_agent.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

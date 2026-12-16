@@ -1,0 +1,10 @@
+{
+  "name": "cockpit",
+  "version": "1.0.0",
+  "image": "hub.example.com/sdv/sdv-cockpit:1.0.0",
+  "args": [
+    "--network=host",
+    "--privileged"
+  ],
+  "sdv_env": false
+}

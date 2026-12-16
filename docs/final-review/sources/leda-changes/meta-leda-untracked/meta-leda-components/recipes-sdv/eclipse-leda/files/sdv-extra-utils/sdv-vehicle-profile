@@ -1,0 +1,70 @@
+#!/bin/sh
+# /usr/bin/sdv-vehicle-profile
+# Dynamic vehicle CAN DBC and mapping profile switcher
+
+CONFIG_DIR="/data/var/config/vehicle"
+PROFILES_DIR="${CONFIG_DIR}/profiles"
+ACTIVE_DBC="${CONFIG_DIR}/active.dbc"
+ACTIVE_MAPPING="${CONFIG_DIR}/active_mapping.yml"
+
+list_profiles() {
+    echo "Available vehicle profiles:"
+    if [ -d "${PROFILES_DIR}" ]; then
+        for p in "${PROFILES_DIR}"/*; do
+            if [ -d "$p" ]; then
+                name=$(basename "$p")
+                if [ -L "${ACTIVE_DBC}" ] && [ "$(readlink -f ${ACTIVE_DBC})" = "$(readlink -f $p/vehicle.dbc)" ]; then
+                    echo "  * ${name} (active)"
+                else
+                    echo "    ${name}"
+                fi
+            fi
+        done
+    else
+        echo "  No profiles directory found at ${PROFILES_DIR}"
+    fi
+}
+
+set_profile() {
+    PROFILE="$1"
+    TARGET_DIR="${PROFILES_DIR}/${PROFILE}"
+    if [ ! -d "${TARGET_DIR}" ]; then
+        echo "Error: Profile '${PROFILE}' not found in ${PROFILES_DIR}"
+        list_profiles
+        exit 1
+    fi
+
+    if [ ! -f "${TARGET_DIR}/vehicle.dbc" ] || [ ! -f "${TARGET_DIR}/mapping.yml" ]; then
+        echo "Error: Profile '${PROFILE}' is missing vehicle.dbc or mapping.yml"
+        exit 1
+    fi
+
+    echo "Switching active vehicle profile to '${PROFILE}'..."
+    mkdir -p "${CONFIG_DIR}"
+    ln -sf "${TARGET_DIR}/vehicle.dbc" "${ACTIVE_DBC}"
+    ln -sf "${TARGET_DIR}/mapping.yml" "${ACTIVE_MAPPING}"
+
+    echo "Restarting feedercan container..."
+    if command -v kanto-cm >/dev/null 2>&1; then
+        kanto-cm restart -n feedercan || echo "Warning: feedercan container could not be restarted."
+    fi
+    echo "Vehicle profile '${PROFILE}' activated successfully."
+}
+
+case "$1" in
+    list|"")
+        list_profiles
+        ;;
+    apm_dbw|model3)
+        set_profile "$1"
+        ;;
+    *)
+        if [ -d "${PROFILES_DIR}/$1" ]; then
+            set_profile "$1"
+        else
+            echo "Usage: sdv-vehicle-profile [apm_dbw | model3 | list]"
+            list_profiles
+            exit 1
+        fi
+        ;;
+esac

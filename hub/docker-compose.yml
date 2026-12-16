@@ -1,0 +1,162 @@
+# SDV fleet hub (runs on the Jetson). Start: docker compose up -d   (from this folder, after creating .env)
+# Every service restarts on failure and on boot (Docker starts at boot).
+# Only Caddy is reachable from outside the Docker network, and only on 127.0.0.1:8080.
+# Tailscale Funnel publishes 127.0.0.1:8080 as https://<HUB_HOST> (see scripts/publish-funnel.sh).
+
+name: sdv-hub
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd   # created by scripts/add-vehicle.sh / init-hub.sh
+      - mosquitto-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -p 1883 -u \"$$HUB_MQTT_USER\" -P \"$$HUB_MQTT_PASSWORD\" -t '$$SYS/broker/uptime' -C 1 -W 3 >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    environment:
+      HUB_MQTT_USER: ${HUB_MQTT_USER}
+      HUB_MQTT_PASSWORD: ${HUB_MQTT_PASSWORD}
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sdv
+      POSTGRES_USER: sdv
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      HAWKBIT_DB_PASSWORD: ${HAWKBIT_DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init-hawkbit.sh:/docker-entrypoint-initdb.d/10-hawkbit.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sdv -d sdv"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    image: sdv-hub-api:3.0.0
+    restart: unless-stopped
+    ports:
+      # Hub staff (fleet console, web dashboard) sign in here, on this machine only.
+      - "127.0.0.1:8003:8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      mosquitto: { condition: service_started }
+    environment:
+      DATABASE_URL: postgresql://sdv:${POSTGRES_PASSWORD}@postgres:5432/sdv
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      MQTT_USER: ${HUB_MQTT_USER}
+      MQTT_PASSWORD: ${HUB_MQTT_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      HUB_HOST: ${HUB_HOST}
+      # Email for owner invitation codes (scripts/setup-email.sh writes these into .env)
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      # Vehicle assistant (Eclipse LMOS agents, local model). Empty = off. See assistant/README.md
+      ASSISTANT_URL: ${ASSISTANT_URL:-}
+      # Companion lock/unlock (Auto-mode demo). Keep off until the wheels-off test passes. See docs/handover 12.9
+      LOCK_ENABLED: ${LOCK_ENABLED:-off}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+  hawkbit:
+    # Eclipse hawkBit 1.2.1 repackaged for arm64 (upstream images are amd64-only); uses the hub PostgreSQL.
+    build:
+      context: ./hawkbit
+      args:
+        HAWKBIT_VERSION: "1.2.1"
+    image: sdv-hawkbit:1.2.1
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PROFILES: postgresql
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hawkbit
+      SPRING_DATASOURCE_USERNAME: hawkbit
+      SPRING_DATASOURCE_PASSWORD: ${HAWKBIT_DB_PASSWORD}
+      # Admin login for the management UI / REST API (property name differs between hawkBit versions; both set).
+      HAWKBIT_SECURITY_USER_ADMIN_TENANT: DEFAULT
+      HAWKBIT_SECURITY_USER_ADMIN_PASSWORD: "{noop}${HAWKBIT_ADMIN_PASSWORD}"
+      HAWKBIT_SECURITY_USER_ADMIN_ROLES: TENANT_ADMIN
+      # Links returned to devices must use the public hostname, not the container name.
+      HAWKBIT_ARTIFACT_URL_PROTOCOLS_DOWNLOAD-HTTP_HOSTNAME: ${HUB_HOST}
+      HAWKBIT_ARTIFACT_URL_PROTOCOLS_DOWNLOAD-HTTP_PROTOCOL: https
+      HAWKBIT_ARTIFACT_URL_PROTOCOLS_DOWNLOAD-HTTP_PORT: "443"
+      SERVER_FORWARD-HEADERS-STRATEGY: framework
+    volumes:
+      - hawkbit-artifacts:/app/artifactrepo
+    ports:
+      # Management UI/REST for admins only: bound to localhost, reached over the private tailnet (tailscale serve).
+      - "127.0.0.1:8081:8080"
+
+  registry:
+    # Container registry for vehicle apps. Pushed to from the Jetson (127.0.0.1:5000); vehicles pull
+    # read-only through Caddy at https://<HUB_HOST>/v2/ .
+    image: registry:2
+    restart: unless-stopped
+    environment:
+      REGISTRY_STORAGE_DELETE_ENABLED: "true"
+    volumes:
+      - registry-data:/var/lib/registry
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  # Eclipse Symphony (standalone, no Kubernetes): desired state per vehicle. Admin-only, bound to localhost.
+  symphony:
+    image: ghcr.io/eclipse-symphony/symphony-api:0.49.4
+    restart: unless-stopped
+    environment:
+      CONFIG: /symphony-api.json
+      LOG_LEVEL: info
+      USE_SERVICE_ACCOUNT_TOKENS: "false"   # standalone: internal calls use the admin login, not a K8s SA token
+      SYMPHONY_API_URL: http://localhost:8082/v1alpha2/
+    volumes:
+      - ./symphony/symphony-api.json:/symphony-api.json:ro
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      - symphony-bridge
+
+  # Symphony HTTP target provider -> hawkBit app offer (consent stays on the vehicle).
+  symphony-bridge:
+    image: python:3.11-slim
+    restart: unless-stopped
+    command: ["python", "/bridge/bridge.py"]
+    environment:
+      HAWKBIT_ADMIN_USER: ${HAWKBIT_ADMIN_USER}
+      HAWKBIT_ADMIN_PASSWORD: ${HAWKBIT_ADMIN_PASSWORD}
+      HAWKBIT_MGMT: http://hawkbit:8080/rest/v1
+      RELEASES_DIR: /releases
+    volumes:
+      - ./symphony/bridge.py:/bridge/bridge.py:ro
+      - ../vehicle/releases:/releases:ro
+    depends_on:
+      - hawkbit
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api, mosquitto, hawkbit, registry]
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  mosquitto-data:
+  postgres-data:
+  hawkbit-artifacts:
+  registry-data:

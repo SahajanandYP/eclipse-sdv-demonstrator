@@ -1,0 +1,7 @@
+# Thin update image: starts from the cockpit already in the registry and replaces only cockpit.py.
+# No pip, no internet needed. Build with:
+#   docker buildx build --platform linux/amd64 -f cockpit/Dockerfile.update --build-arg BASE=localhost:5000/sdv/sdv-cockpit:1.0.4 \
+#       -t localhost:5000/sdv/sdv-cockpit:1.0.5 --push cockpit
+ARG BASE=localhost:5000/sdv/sdv-cockpit:1.0.4
+FROM ${BASE}
+COPY cockpit.py /app/cockpit.py

@@ -1,0 +1,49 @@
+# One public entry point. Tailscale Funnel terminates TLS and forwards to :8080.
+{
+	auto_https off
+	admin off
+}
+
+:8080 {
+	# Vehicles: one persistent MQTT-over-WebSocket session each.
+	handle /mqtt* {
+		reverse_proxy mosquitto:9001
+	}
+
+	# Vehicles: hawkBit device API (DDI) and artifact downloads only. The management UI/REST is NOT exposed.
+	handle /DEFAULT/controller/* {
+		reverse_proxy hawkbit:8080 {
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Port 443
+		}
+	}
+
+	# Apps: REST API and live WebSocket.
+	# X-SDV-Via tells the API this came through the public entry point: only vehicle owners may sign in here.
+	handle /api/* {
+		reverse_proxy api:8000 {
+			header_up X-SDV-Via public
+		}
+	}
+	handle /ws* {
+		reverse_proxy api:8000 {
+			header_up X-SDV-Via public
+		}
+	}
+
+	# Vehicles: pull app images (read-only from the internet; pushes only on the Jetson at 127.0.0.1:5000).
+	@registry_write {
+		path /v2/*
+		not method GET HEAD
+	}
+	handle @registry_write {
+		respond "Read-only registry" 403
+	}
+	handle /v2/* {
+		reverse_proxy registry:5000
+	}
+
+	handle {
+		respond "Not found" 404
+	}
+}

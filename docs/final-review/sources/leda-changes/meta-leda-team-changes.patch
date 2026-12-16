@@ -1,0 +1,382 @@
+diff --git a/meta-leda-bsp/recipes-bsp/rauc/files/qemux86-64/system.conf b/meta-leda-bsp/recipes-bsp/rauc/files/qemux86-64/system.conf
+index c55bbb0..eca6c54 100644
+--- a/meta-leda-bsp/recipes-bsp/rauc/files/qemux86-64/system.conf
++++ b/meta-leda-bsp/recipes-bsp/rauc/files/qemux86-64/system.conf
+@@ -1,55 +1,18 @@
+-# /********************************************************************************
+-# * Copyright (c) 2022 Contributors to the Eclipse Foundation
+-# *
+-# * See the NOTICE file(s) distributed with this work for additional
+-# * information regarding copyright ownership.
+-# *
+-# * This program and the accompanying materials are made available under the
+-# * terms of the Apache License 2.0 which is available at
+-# * https://www.apache.org/licenses/LICENSE-2.0
+-# *
+-# * SPDX-License-Identifier: Apache-2.0
+-# ********************************************************************************/
+-#
+-## This is an example RAUC system configuration. This file will be installed
+-## into /etc/rauc/system.conf on your target and describes your system from the
+-## perspective of the RAUC update service.
+-##
+-## Adapt and extend the below configuration to your needs and place it in the
+-## BSP layer of you project. Create a rauc .bbappend file that adds this file
+-## to your build:
+-##
+-##   FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+-##
+-##   SRC_URI:append := " file://system.conf"
+-##
+-## ---
+-##
+ [system]
+-compatible=Eclipse Leda (qemux86-64)
+-bootloader=uboot
++compatible=Eclipse Leda (genericx86-64)
++bootloader=noop
+ statusfile=/data/rauc.status
+ data-directory=/data/rauc
+ 
+ [keyring]
+-path=ca.cert.pem
+-
+-[slot.efi.0]
+-device=/dev/vda
+-type=boot-gpt-switch
+-region-start=4M
+-region-size=100M
+-
+-[slot.rescue.0]
+-device=/dev/vda3
+-type=ext4
++path=/etc/rauc/ca.cert.pem
+ 
+ [slot.rootfs.0]
+-device=/dev/vda4
++device=/dev/sda4
+ type=ext4
+-bootname=SDV_A
++bootname=A
+ 
+ [slot.rootfs.1]
+-device=/dev/vda5
++device=/dev/sda5
+ type=ext4
+-bootname=SDV_B
++bootname=B
+diff --git a/meta-leda-components/recipes-sdv/eclipse-kanto/container-management_%.bbappend b/meta-leda-components/recipes-sdv/eclipse-kanto/container-management_%.bbappend
+index 073aad3..9c10658 100644
+--- a/meta-leda-components/recipes-sdv/eclipse-kanto/container-management_%.bbappend
++++ b/meta-leda-components/recipes-sdv/eclipse-kanto/container-management_%.bbappend
+@@ -22,7 +22,6 @@ SRC_URI += "file://service.template \
+             file://config.json \
+            "
+ 
+-SRCREV="${AUTOREV}"
+ 
+ do_install:append() {
+ 
+@@ -44,5 +43,9 @@ do_install:append() {
+         sed -e 's,@CM_BIN_DD@,${bindir},g' \
+             -e 's,@CM_CFG_DD@,${sysconfdir},g' \
+         -i ${D}${systemd_unitdir}/system/container-management.service
++        install -d ${D}${systemd_unitdir}/system/container-management.service.d
++        echo "[Service]" > ${D}${systemd_unitdir}/system/container-management.service.d/env.conf
++        echo "Environment=HOME=/root" >> ${D}${systemd_unitdir}/system/container-management.service.d/env.conf
+     fi
+ }
++FILES:${PN} += "${systemd_unitdir}/system/container-management.service.d/env.conf"
+diff --git a/meta-leda-components/recipes-sdv/eclipse-kanto/update-manager_%.bbappend b/meta-leda-components/recipes-sdv/eclipse-kanto/update-manager_%.bbappend
+index 7d98269..90911fb 100644
+--- a/meta-leda-components/recipes-sdv/eclipse-kanto/update-manager_%.bbappend
++++ b/meta-leda-components/recipes-sdv/eclipse-kanto/update-manager_%.bbappend
+@@ -16,4 +16,3 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files/update-manager:"
+ SRC_URI += "file://config.json \
+            "
+ 
+-SRCREV="${AUTOREV}"
+diff --git a/meta-leda-components/recipes-sdv/eclipse-leda/kanto-containers/core/databroker.json b/meta-leda-components/recipes-sdv/eclipse-leda/kanto-containers/core/databroker.json
+index 21fe2a8..43d0b39 100644
+--- a/meta-leda-components/recipes-sdv/eclipse-leda/kanto-containers/core/databroker.json
++++ b/meta-leda-components/recipes-sdv/eclipse-leda/kanto-containers/core/databroker.json
+@@ -5,48 +5,9 @@
+         "name": "ghcr.io/eclipse/kuksa.val/databroker:0.4.1"
+     },
+     "host_config": {
+-        "devices": [],
+-        "network_mode": "bridge",
+-        "privileged": false,
++        "network_mode": "host",
+         "restart_policy": {
+-            "maximum_retry_count": 0,
+-            "retry_timeout": 0,
+             "type": "unless-stopped"
+-        },
+-        "runtime": "io.containerd.runc.v2",
+-        "extra_hosts": [],
+-        "port_mappings": [
+-            {
+-              "protocol": "tcp",
+-              "container_port": 55555,
+-              "host_ip": "localhost",
+-              "host_port": 30555,
+-              "host_port_end": 30555
+-            }
+-        ],
+-        "log_config": {
+-            "driver_config": {
+-                "type": "json-file",
+-                "max_files": 2,
+-                "max_size": "1M",
+-                "root_dir": ""
+-            },
+-            "mode_config": {
+-                "mode": "blocking",
+-                "max_buffer_size": ""
+-            }
+-        },
+-        "resources": null
+-    },
+-    "io_config": {
+-        "open_stdin": false,
+-        "tty": false
+-    },
+-    "config": {
+-        "env": [
+-            "RUST_LOG=info",
+-            "vehicle_data_broker=debug"
+-        ],
+-        "cmd": []
++        }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/meta-leda-components/recipes-sdv/eclipse-leda/kanto-containers/example/feedercan.json b/meta-leda-components/recipes-sdv/eclipse-leda/kanto-containers/example/feedercan.json
+index 6c095a2..0a94a4a 100644
+--- a/meta-leda-components/recipes-sdv/eclipse-leda/kanto-containers/example/feedercan.json
++++ b/meta-leda-components/recipes-sdv/eclipse-leda/kanto-containers/example/feedercan.json
+@@ -4,46 +4,39 @@
+     "image": {
+         "name": "ghcr.io/eclipse/kuksa.val.feeders/dbc2val:v0.1.1"
+     },
++    "mount_points": [
++        {
++            "source": "/data/var/config/vehicle/active.dbc",
++            "destination": "/opt/feedercan/Model3CAN.dbc",
++            "propagation_mode": "rprivate",
++            "type": "bind"
++        },
++        {
++            "source": "/data/var/config/vehicle/active_mapping.yml",
++            "destination": "/opt/feedercan/mapping.yml",
++            "propagation_mode": "rprivate",
++            "type": "bind"
++        }
++    ],
+     "host_config": {
+-        "devices": [],
+-        "network_mode": "bridge",
+-        "privileged": false,
++        "network_mode": "host",
++        "privileged": true,
+         "restart_policy": {
+-            "maximum_retry_count": 0,
+-            "retry_timeout": 0,
+             "type": "unless-stopped"
+         },
+-        "runtime": "io.containerd.runc.v2",
+-        "extra_hosts": [
+-            "databroker:container_databroker-host"
+-        ],
+-        "log_config": {
+-            "driver_config": {
+-                "type": "json-file",
+-                "max_files": 2,
+-                "max_size": "1M",
+-                "root_dir": ""
+-            },
+-            "mode_config": {
+-                "mode": "blocking",
+-                "max_buffer_size": ""
+-            }
+-        },
+-        "resources": null
+-    },
+-    "io_config": {
+-        "open_stdin": false,
+-        "tty": false
++        "runtime": "io.containerd.runc.v2"
+     },
+     "config": {
+         "env": [
+             "VEHICLEDATABROKER_DAPR_APP_ID=databroker",
+-            "VDB_ADDRESS=databroker:55555",
++            "VDB_ADDRESS=127.0.0.1:55555",
+             "USECASE=databroker",
+             "LOG_LEVEL=info",
+-            "databroker=info",
+-            "broker_client=info",
+-            "dbcfeeder=info"
++            "CAN_PORT=can0",
++            "CAN=can0",
++            "CAN_IF=can0",
++            "DBC_FILE=/opt/feedercan/Model3CAN.dbc",
++            "MAPPING_FILE=/opt/feedercan/mapping.yml"
+         ],
+         "cmd": []
+     }
+diff --git a/meta-leda-components/recipes-sdv/eclipse-leda/sdv-core-containers.bb b/meta-leda-components/recipes-sdv/eclipse-leda/sdv-core-containers.bb
+index 4cfd3dd..795e7a8 100644
+--- a/meta-leda-components/recipes-sdv/eclipse-leda/sdv-core-containers.bb
++++ b/meta-leda-components/recipes-sdv/eclipse-leda/sdv-core-containers.bb
+@@ -21,6 +21,7 @@ LIC_FILES_CHKSUM = "file://${WORKDIR}/LICENSE;md5=3b83ef96387f14655fc854ddc3c6bd
+ FILESEXTRAPATHS:prepend := "${THISDIR}/kanto-containers:"
+ SRC_URI:append = " file://core/databroker.json"
+ SRC_URI:append = " file://core/sua.json"
++SRC_URI:append = " file://core/zenoh.json"
+ SRC_URI:append = " file://core/cloudconnector.json.disabled"
+ 
+ 
+@@ -29,6 +30,7 @@ do_install:append() {
+ 
+     install ${WORKDIR}/core/databroker.json ${D}${KANTO_MANIFESTS_LOCAL_DIR}
+     install ${WORKDIR}/core/sua.json ${D}${KANTO_MANIFESTS_LOCAL_DIR}
++    install ${WORKDIR}/core/zenoh.json ${D}${KANTO_MANIFESTS_LOCAL_DIR}
+     install ${WORKDIR}/core/cloudconnector.json.disabled ${D}${KANTO_MANIFESTS_LOCAL_DIR}
+ }
+ 
+@@ -37,4 +39,5 @@ FILES:${PN} += "${KANTO_MANIFESTS_LOCAL_DIR}"
+ 
+ FILES:${PN} += "${KANTO_MANIFESTS_LOCAL_DIR}/databroker.json"
+ FILES:${PN} += "${KANTO_MANIFESTS_LOCAL_DIR}/sua.json"
++FILES:${PN} += "${KANTO_MANIFESTS_LOCAL_DIR}/zenoh.json"
+ FILES:${PN} += "${KANTO_MANIFESTS_LOCAL_DIR}/cloudconnector.json.disabled"
+diff --git a/meta-leda-components/recipes-sdv/packagegroups/packagegroup-sdv-core.bb b/meta-leda-components/recipes-sdv/packagegroups/packagegroup-sdv-core.bb
+index 135d705..67c1db4 100644
+--- a/meta-leda-components/recipes-sdv/packagegroups/packagegroup-sdv-core.bb
++++ b/meta-leda-components/recipes-sdv/packagegroups/packagegroup-sdv-core.bb
+@@ -34,6 +34,9 @@ RDEPENDS:${PN} = "\
+     gpsd \
+     gpsd-conf \
+     vss-releases \
++    iptables \
++    iproute2 \
++    bridge-utils \
+     "
+ 
+ RDEPENDS:${PN}:append = " ${@bb.utils.contains("DISTRO_FEATURES", "airgap-containers", "airgap-container-installer", "", d)}"
+diff --git a/meta-leda-distro/recipes-core/systemd/systemd-conf_%.bbappend b/meta-leda-distro/recipes-core/systemd/systemd-conf_%.bbappend
+index 5de3ad2..da67689 100644
+--- a/meta-leda-distro/recipes-core/systemd/systemd-conf_%.bbappend
++++ b/meta-leda-distro/recipes-core/systemd/systemd-conf_%.bbappend
+@@ -11,15 +11,18 @@
+ # * SPDX-License-Identifier: Apache-2.0
+ # ********************************************************************************/
+ #
+-# Enable CAN bus network by default
++# Enable CAN bus and wired Ethernet network by default
+ #
+ 
+ FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
+ 
+-SRC_URI += " file://can0.network"
++SRC_URI += " file://can0.network \
++             file://80-wired.network"
+ 
+-FILES:${PN} += " ${sysconfdir}/systemd/network/can0.network"
++FILES:${PN} += " ${sysconfdir}/systemd/network/can0.network \
++                 ${sysconfdir}/systemd/network/80-wired.network"
+ 
+ do_install:append() {
+-    install -D -m 0644 ${WORKDIR}/can0.network ${D}${systemd_unitdir}/network
++    install -D -m 0644 ${WORKDIR}/can0.network ${D}${systemd_unitdir}/network/can0.network
++    install -D -m 0644 ${WORKDIR}/80-wired.network ${D}${systemd_unitdir}/network/80-wired.network
+ }
+diff --git a/meta-leda-distro/recipes-kernel/linux/sdv-misc-kernel-config.inc b/meta-leda-distro/recipes-kernel/linux/sdv-misc-kernel-config.inc
+index 2c60846..2f34508 100644
+--- a/meta-leda-distro/recipes-kernel/linux/sdv-misc-kernel-config.inc
++++ b/meta-leda-distro/recipes-kernel/linux/sdv-misc-kernel-config.inc
+@@ -17,6 +17,7 @@ DESCRIPTION = "Modify some general Kernel defaults"
+ FILESEXTRAPATHS:prepend := "${THISDIR}/linux-yocto:"
+ SRC_URI:append = " file://kernel-loglevel.cfg"
+ SRC_URI:append = " file://kernel-misc.cfg"
++SRC_URI:append = " file://kanto-container-networking.cfg"
+ 
+ # According to https://wiki.yoctoproject.org/wiki/License_Infrastructure_Interest_Group
+ LICENSE = "Apache-2.0"
+diff --git a/meta-leda-distro/recipes-sdv-distro/images/sdv-image-all.bb b/meta-leda-distro/recipes-sdv-distro/images/sdv-image-all.bb
+index 0222a0c..9f91bf3 100644
+--- a/meta-leda-distro/recipes-sdv-distro/images/sdv-image-all.bb
++++ b/meta-leda-distro/recipes-sdv-distro/images/sdv-image-all.bb
+@@ -77,5 +77,5 @@ QB_DRIVE_TYPE = "/dev/vd"
+ # OVERLAYFS_WRITABLE_PATHS[data] = "/var/lib"
+ # OVERLAYFS_QA_SKIP[varlib] = "mount-configured"
+ 
+-INCOMPATIBLE_LICENSE = "GPL-3.0* LGPL-3.0* AGPL-3.0*"
++# INCOMPATIBLE_LICENSE = "GPL-3.0* LGPL-3.0* AGPL-3.0*"
+ PACKAGE_EXCLUDE = "dosfstools"
+diff --git a/meta-leda-distro/recipes-sdv-distro/images/sdv-image-data.bb b/meta-leda-distro/recipes-sdv-distro/images/sdv-image-data.bb
+index 51eff24..a5fa877 100644
+--- a/meta-leda-distro/recipes-sdv-distro/images/sdv-image-data.bb
++++ b/meta-leda-distro/recipes-sdv-distro/images/sdv-image-data.bb
+@@ -22,6 +22,7 @@ IMAGE_INSTALL += "sdv-core-containers"
+ IMAGE_INSTALL += "sdv-example-containers"
+ IMAGE_INSTALL += "sdv-example-certificate"
+ IMAGE_INSTALL += "sdv-example-blueprints"
++IMAGE_INSTALL += "telemetry-manifest"
+ IMAGE_INSTALL:append = " ${@bb.utils.contains("DISTRO_FEATURES", "airgap-containers", "packagegroup-sdv-airgap-containers", "", d)}"
+ IMAGE_FSTYPES += "ext4.gz"
+ IMAGE_LINGUAS = ""
+@@ -51,7 +52,27 @@ prepare_filesystem() {
+ 
+     # Required by kanto-auto-deployer
+     install -d ${IMAGE_ROOTFS}/var/lib/kanto-auto-deployer
+-    echo "Rename this file to KAD.enabled to re-enable KAD service" > ${IMAGE_ROOTFS}/var/lib/kanto-auto-deployer/KAD.enabled
++    touch ${IMAGE_ROOTFS}/var/lib/kanto-auto-deployer/KAD.enabled
++
++    # Ensure clean container-management state
++    rm -rf ${IMAGE_ROOTFS}/var/lib/container-management
++
++    # Vehicle profiles structure
++    install -d ${IMAGE_ROOTFS}/var/config/vehicle/profiles/apm_dbw
++    install -d ${IMAGE_ROOTFS}/var/config/vehicle/profiles/model3
++
++    if [ -f ${IMAGE_ROOTFS}/var/containers/manifests/Model3CAN.dbc ]; then
++        cp ${IMAGE_ROOTFS}/var/containers/manifests/Model3CAN.dbc ${IMAGE_ROOTFS}/var/config/vehicle/profiles/apm_dbw/vehicle.dbc
++        cp ${IMAGE_ROOTFS}/var/containers/manifests/Model3CAN.dbc ${IMAGE_ROOTFS}/var/config/vehicle/profiles/model3/vehicle.dbc
++    fi
++    if [ -f ${IMAGE_ROOTFS}/var/containers/manifests/mapping.yml ]; then
++        cp ${IMAGE_ROOTFS}/var/containers/manifests/mapping.yml ${IMAGE_ROOTFS}/var/config/vehicle/profiles/apm_dbw/mapping.yml
++        cp ${IMAGE_ROOTFS}/var/containers/manifests/mapping.yml ${IMAGE_ROOTFS}/var/config/vehicle/profiles/model3/mapping.yml
++    fi
++
++    # Active profile symlinks (relative so they resolve in both /data/var and /var)
++    ln -sf profiles/apm_dbw/vehicle.dbc ${IMAGE_ROOTFS}/var/config/vehicle/active.dbc
++    ln -sf profiles/apm_dbw/mapping.yml ${IMAGE_ROOTFS}/var/config/vehicle/active_mapping.yml
+ }
+ 
+ INCOMPATIBLE_LICENSE = "GPL-3.0* LGPL-3.0* AGPL-3.0*"
+diff --git a/meta-leda-distro/recipes-sdv-distro/images/sdv-image-minimal.bb b/meta-leda-distro/recipes-sdv-distro/images/sdv-image-minimal.bb
+index b9ba9d9..73d00ec 100644
+--- a/meta-leda-distro/recipes-sdv-distro/images/sdv-image-minimal.bb
++++ b/meta-leda-distro/recipes-sdv-distro/images/sdv-image-minimal.bb
+@@ -19,6 +19,7 @@ IMAGE_INSTALL:append = " kernel-image kernel-modules"
+ 
+ # SDV Minimal
+ IMAGE_INSTALL:append = " packagegroup-sdv-core"
++IMAGE_INSTALL:append = " iptables iproute2 bridge-utils"
+ IMAGE_INSTALL:append = " ${@bb.utils.contains("DISTRO_FEATURES", "wifi", "packagegroup-base-wifi", "", d)}"
+ IMAGE_INSTALL:append:raspberrypi4-64 = " ${@bb.utils.contains("DISTRO_FEATURES", "wifi", "packagegroup-sdv-rpi4wifi", "", d)}"
+ IMAGE_INSTALL:append:raspberrypi4-64 = " ${@bb.utils.contains("DISTRO_FEATURES", "wifi", "wpa-service", "", d)}"
+diff --git a/meta-leda-distro/wic/qemux86-64-uboot-efi.wks b/meta-leda-distro/wic/qemux86-64-uboot-efi.wks
+index 7ab1276..a6feffd 100644
+--- a/meta-leda-distro/wic/qemux86-64-uboot-efi.wks
++++ b/meta-leda-distro/wic/qemux86-64-uboot-efi.wks
+@@ -31,4 +31,4 @@ part --fixed-size 10M --ondisk vda
+ part --source rootfs --rootfs-dir=sdv-image-rescue --ondisk vda --fstype=ext4 --label rescue
+ part --extra-space 50M --source rootfs --rootfs-dir=sdv-image-full --ondisk vda --fstype=ext4 --label root_a
+ part --extra-space 50M --source rootfs --rootfs-dir=sdv-image-minimal --ondisk vda --fstype=ext4 --label root_b
+-part --fixed-size 3072M --source rootfs --rootfs-dir=sdv-image-data --ondisk vda --fstype=ext4 --label data
++part --fixed-size 6144M --source rootfs --rootfs-dir=sdv-image-data --ondisk vda --fstype=ext4 --label data

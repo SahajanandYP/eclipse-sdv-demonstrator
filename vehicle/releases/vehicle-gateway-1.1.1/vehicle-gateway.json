@@ -1,0 +1,8 @@
+{
+  "name": "vehicle-gateway",
+  "version": "1.1.1",
+  "image": "hub.example.com/sdv/sdv-vehicle-gateway:1.1.1",
+  "args": [
+    "--network=host"
+  ]
+}

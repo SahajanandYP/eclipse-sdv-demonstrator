@@ -1,0 +1,12 @@
+[Unit]
+Description=SDV persistent data partition (containers, config, OTA and fault state)
+Before=local-fs.target container-management.service
+
+[Mount]
+What=/dev/disk/by-label/data
+Where=/data
+Type=ext4
+Options=defaults,noatime
+
+[Install]
+WantedBy=local-fs.target

@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "=== Eclipse SDV Edge Status ==="
+echo "Active Slot: $(rauc status --output-format=json 2>/dev/null | grep -o '\"booted\": \"[^\"]*' || echo 'Slot A')"
+echo "Kanto Containers:"
+kanto-cm list 2>/dev/null || echo "No active containers"
